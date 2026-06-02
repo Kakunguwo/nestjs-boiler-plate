@@ -1,26 +1,44 @@
-import { Injectable } from '@nestjs/common';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { UsersService } from 'src/users/users.service';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
-  create(createAuthDto: CreateAuthDto) {
-    return 'This action adds a new auth';
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async register(dto: RegisterDto) {
+    const hashed = await bcrypt.hash(dto.password, 10);
+    const user = await this.usersService.create({ ...dto, password: hashed });
+    return { user: this.sanitize(user), token: this.signToken(user) };
   }
 
-  findAll() {
-    return `This action returns all auth`;
+  async login(dto: LoginDto) {
+    const user = await this.usersService.findByEmail(dto.email);
+    if (!user) throw new UnauthorizedException('Invalid credentials');
+    const valid = await bcrypt.compare(dto.password, user.password);
+    if (!valid) throw new UnauthorizedException('Invalid credentials');
+    return { user: this.sanitize(user), token: this.signToken(user) };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
+  async getProfile(userId: string) {
+    const user = await this.usersService.findById(userId);
+    if (!user) throw new UnauthorizedException();
+    return this.sanitize(user);
   }
 
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
+  private signToken(user: User): string {
+    return this.jwtService.sign({ sub: user.id, email: user.email, role: user.role });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
+  private sanitize(user: User): Omit<User, 'password'> {
+    const { password: _, ...safe } = user;
+    return safe;
   }
 }

@@ -1,128 +1,330 @@
-# NestJS Boilerplate Template
+# NestJS Boilerplate
 
-A modern, pre-configured NestJS boilerplate for building scalable and secure backend applications. This template includes TypeScript, MongoDB with Mongoose, JWT authentication, rate limiting, Swagger API documentation, and robust testing and linting setups.
+A production-ready NestJS boilerplate for building scalable, secure REST APIs. Comes with multi-database support via TypeORM, JWT authentication, role-based access control, rate limiting, Swagger docs, and a clean module structure ready to extend.
 
-## ✨ Features
+---
 
-- 🚀 **NestJS 11** - Structured and scalable Node.js framework
-- 🦾 **TypeScript** - Type-safe development
-- 🗄️ **MongoDB with Mongoose** - Flexible NoSQL database integration
-- 🔐 **JWT Authentication** - Secure user authentication with `@nestjs/jwt`
-- 🛑 **Rate Limiting** - API protection using `@nestjs/throttler`
-- 📜 **Swagger Documentation** - Auto-generated API docs with `@nestjs/swagger`
-- 🛡️ **Security** - Helmet for HTTP headers and cookie-parser for secure cookies
-- 📏 **ESLint & Prettier** - Code quality and consistent formatting
-- 🧪 **Jest Testing** - Unit and end-to-end testing with coverage
-- ⚙️ **Configuration Management** - Environment variables with `@nestjs/config`
+## Features
 
-## 🚀 Getting Started
+- **NestJS 11** — structured, opinionated Node.js framework
+- **TypeORM** — database-agnostic ORM supporting PostgreSQL, MySQL, MariaDB, SQLite, and MSSQL
+- **JWT Authentication** — guard-based auth with public route opt-out via `@Public()`
+- **Role-based Access Control** — `@Roles()` and `@Permissions()` decorators with a built-in `RolesGuard`
+- **Rate Limiting** — API protection via `@nestjs/throttler` (100 req / 60 s by default)
+- **Swagger** — auto-generated docs at `/api/docs` with bearer auth support
+- **Helmet + Cookie Parser** — secure HTTP headers and cookie handling out of the box
+- **Validation** — `class-validator` + `class-transformer` with global `ValidationPipe`
+- **Standardised responses** — `ResponseHandler` utility for consistent JSON envelopes
+- **ESLint + Prettier** — enforced code quality and formatting
+- **Jest** — unit and e2e test scaffolding with coverage
+
+---
+
+## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ installed
-- MongoDB instance (local or cloud, e.g., MongoDB Atlas)
-- npm, yarn, or pnpm package manager
+- Node.js 18+
+- A running database (see [Database Setup](#database-setup))
 
-### Installation
-
-1. Clone or download this repository
-2. Install dependencies:
-
-   ```bash
-   npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   ```
-
-3. Configure environment variables:
-   - Create a `.env` file based on `.env.example`
-   - Add your MongoDB connection string, JWT secret, and other settings
-
-4. Start the development server:
-
-   ```bash
-   npm run start:dev
-   # or
-   yarn start:dev
-   # or
-   pnpm start:dev
-   ```
-
-5. Access the API at `http://localhost:3000` and Swagger docs at `http://localhost:3000/api`
-
-## 📁 Project Structure
-
-```
-├── src/
-│   ├── common/       # Shared utilities, decorators, and filters
-│   ├── modules/     # Feature modules (e.g., auth, users)
-│   ├── main.ts      # Application entry point
-│   └── app.module.ts # Root module
-├── test/            # Jest test files
-├── .env.example     # Example environment variables
-├── .eslintrc.js     # ESLint configuration
-├── .prettierrc      # Prettier configuration
-├── nest-cli.json    # Nest CLI configuration
-└── package.json     # Dependencies and scripts
-```
-
-## 🛠 Available Scripts
-
-- `npm run start` - Start the server
-- `npm run start:dev` - Start with watch mode for development
-- `npm run start:prod` - Run the production build
-- `npm run build` - Build the application for production
-- `npm run lint` - Run ESLint to fix code issues
-- `npm run format` - Format code with Prettier
-- `npm run test` - Run unit tests
-- `npm run test:watch` - Run tests in watch mode
-- `npm run test:cov` - Run tests with coverage report
-- `npm run test:e2e` - Run end-to-end tests
-
-## 📦 Customization
-
-### Adding Modules
-
-Generate new modules using the Nest CLI:
+### 1. Install dependencies
 
 ```bash
-npx nest generate module <module-name>
+npm install
 ```
 
-### Database Configuration
+### 2. Configure environment
 
-Update MongoDB settings in `src/app.module.ts` or `.env` for your database connection.
+```bash
+cp .env.example .env
+```
 
-### Authentication
+Edit `.env` with your values (database credentials, JWT secret, etc.).
 
-Customize JWT settings and auth logic in the `auth` module (if implemented) or add your own.
+### 3. Start the dev server
 
-### API Documentation
+```bash
+npm run dev
+```
 
-Swagger is pre-configured. Access at `/api` or modify in `src/main.ts`.
+| URL | Description |
+|-----|-------------|
+| `http://localhost:3000/api/v1` | API base |
+| `http://localhost:3000/api/docs` | Swagger UI |
+| `http://localhost:3000/api/v1/healthcheck` | Health check |
 
-### Security
+---
 
-Adjust Helmet or rate-limiting settings in `src/main.ts` or the `throttler` module.
+## Database Setup
 
-## 🚀 Deployment
+The database driver is selected with the `DB_TYPE` environment variable. Only `pg` is bundled by default — install the driver for your chosen database.
 
-1. Build for production:
+| `DB_TYPE` | Database | Install command |
+|-----------|----------|----------------|
+| `postgres` (default) | PostgreSQL | *(bundled — `pg` already installed)* |
+| `mysql` | MySQL | `npm install mysql2` |
+| `mariadb` | MariaDB | `npm install mysql2` |
+| `sqlite` | SQLite | `npm install better-sqlite3` |
+| `mssql` | SQL Server | `npm install mssql` |
 
-   ```bash
-   npm run build
-   ```
+### PostgreSQL example `.env`
 
-2. Start the production server:
+```env
+DB_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=secret
+DB_NAME=myapp
+DB_SSL=false
+```
 
-   ```bash
-   npm run start:prod
-   ```
+### SQLite example `.env` (zero setup, great for local dev)
 
-3. Deploy to platforms like Heroku, AWS, or Render. Ensure `.env` variables are set in the hosting environment.
+```env
+DB_TYPE=sqlite
+DB_NAME=app.db
+```
 
-## 📄 License
+### MySQL example `.env`
 
-This project is unlicensed (`UNLICENSED`).
+```env
+DB_TYPE=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=secret
+DB_NAME=myapp
+```
+
+> **Schema sync** — `synchronize: true` is enabled automatically when `NODE_ENV` is not `production`. For production, use TypeORM migrations.
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and fill in the values.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3000` | HTTP port |
+| `NODE_ENV` | `development` | Environment (`development` \| `production`) |
+| `CLIENT_URL` | `*` | CORS allowed origin |
+| `JWT_SECRET` | — | **Required.** Secret used to sign JWTs |
+| `JWT_EXPIRES_IN` | `7d` | JWT expiry (e.g. `1h`, `7d`, `30d`) |
+| `DB_TYPE` | `postgres` | Database driver (see table above) |
+| `DB_HOST` | `localhost` | Database host |
+| `DB_PORT` | `5432` | Database port |
+| `DB_USERNAME` | — | Database user |
+| `DB_PASSWORD` | — | Database password |
+| `DB_NAME` | — | Database / schema name |
+| `DB_SSL` | `false` | Set `true` for TLS (cloud databases) |
+
+---
+
+## Project Structure
+
+```
+src/
+├── auth/
+│   ├── decorators/
+│   │   └── public.decorators.ts   # @Public() — skip auth guard
+│   ├── dto/
+│   │   ├── register.dto.ts
+│   │   ├── login.dto.ts
+│   │   └── update-auth.dto.ts
+│   ├── auth.controller.ts         # POST /auth/register  POST /auth/login  GET /auth/me
+│   ├── auth.guard.ts              # Global JWT guard
+│   ├── auth.module.ts
+│   └── auth.service.ts
+├── config/
+│   └── database.config.ts         # TypeORM factory — reads DB_TYPE and builds config
+├── database/
+│   └── database.module.ts         # Wires TypeOrmModule.forRootAsync
+├── lib/
+│   └── common/
+│       └── responseDto.ts         # ResponseHandler + ResponseDto
+├── roles/
+│   ├── permissions.enum.ts        # Permission enum (Create, Read, Update, Delete)
+│   ├── roles.decorators.ts        # @Roles()  @Permissions()
+│   ├── roles.enum.ts              # Role enum (User, Admin, SuperAdmin)
+│   └── roles.guard.ts             # RolesGuard
+├── users/
+│   ├── entities/
+│   │   └── user.entity.ts         # TypeORM User entity
+│   ├── users.module.ts
+│   └── users.service.ts
+├── app.controller.ts              # GET /healthcheck
+├── app.module.ts
+├── app.service.ts
+└── main.ts
+```
+
+---
+
+## Auth Endpoints
+
+All routes are protected by the global `AuthGuard` unless decorated with `@Public()`.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/api/v1/auth/register` | Public | Register a new user |
+| `POST` | `/api/v1/auth/login` | Public | Login and receive a JWT |
+| `GET` | `/api/v1/auth/me` | Bearer | Get the authenticated user's profile |
+| `GET` | `/api/v1/healthcheck` | Public | API health check |
+
+### Register
+
+```http
+POST /api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "name": "John Doe"
+}
+```
+
+### Login
+
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+Response:
+
+```json
+{
+  "message": "Login successful",
+  "data": {
+    "user": { "id": "...", "email": "...", "role": "user", ... },
+    "token": "<jwt>"
+  },
+  "statusCode": 200,
+  "success": true
+}
+```
+
+---
+
+## Adding a Feature Module
+
+```bash
+# Generate a module, service, and controller
+npx nest generate module products
+npx nest generate service products
+npx nest generate controller products
+```
+
+Then create an entity, register it, and inject the repository:
+
+```typescript
+// products/entities/product.entity.ts
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+@Entity('products')
+export class Product {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  name: string;
+}
+```
+
+```typescript
+// products/products.module.ts
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Product } from './entities/product.entity';
+import { ProductsService } from './products.service';
+import { ProductsController } from './products.controller';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([Product])],
+  providers: [ProductsService],
+  controllers: [ProductsController],
+})
+export class ProductsModule {}
+```
+
+```typescript
+// products/products.service.ts
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Product } from './entities/product.entity';
+
+@Injectable()
+export class ProductsService {
+  constructor(
+    @InjectRepository(Product)
+    private readonly repo: Repository<Product>,
+  ) {}
+}
+```
+
+Register `ProductsModule` in `AppModule`.
+
+---
+
+## Role-Based Access Control
+
+Use `@Roles()` and `RolesGuard` to restrict endpoints:
+
+```typescript
+import { Roles } from 'src/roles/roles.decorators';
+import { RolesGuard } from 'src/roles/roles.guard';
+import { Role } from 'src/roles/roles.enum';
+
+@UseGuards(RolesGuard)
+@Roles(Role.Admin)
+@Get('admin-only')
+adminRoute() { ... }
+```
+
+Available roles: `Role.User`, `Role.Admin`, `Role.SuperAdmin`
+
+---
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start with file watching (development) |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm run start:prod` | Run the compiled production build |
+| `npm run lint` | ESLint with auto-fix |
+| `npm run format` | Prettier formatting |
+| `npm run test` | Unit tests |
+| `npm run test:watch` | Unit tests in watch mode |
+| `npm run test:cov` | Unit tests with coverage report |
+| `npm run test:e2e` | End-to-end tests |
+
+---
+
+## Deployment
+
+1. Set `NODE_ENV=production` in your hosting environment — this disables `synchronize` and query logging. Use TypeORM migrations for schema changes in production.
+2. Set a strong `JWT_SECRET` (32+ random characters).
+3. Set `DB_SSL=true` if your cloud database requires TLS.
+4. Build and start:
+
+```bash
+npm run build
+npm run start:prod
+```
+
+Works out of the box on **Railway**, **Render**, **Heroku**, **Fly.io**, **AWS ECS**, and any platform that supports Node.js.
+
+---
+
+## License
+
+UNLICENSED

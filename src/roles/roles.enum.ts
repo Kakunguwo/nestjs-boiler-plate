@@ -1,7 +1,5 @@
 export enum Role {
-    Passenger = "therapist",
-    Driver = "patient",
-    Admin = "admin",
-    Super_Admin = "super_admin"
+  User = 'user',
+  Admin = 'admin',
+  SuperAdmin = 'super_admin',
 }
-

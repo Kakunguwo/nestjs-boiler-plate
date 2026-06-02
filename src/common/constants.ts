@@ -1,1 +1,2 @@
 export const DATABASE_CONNECTION = 'DATABASE_CONNECTION';
+export const SALT_ROUNDS = 10;
